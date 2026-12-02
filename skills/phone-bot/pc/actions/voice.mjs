@@ -80,10 +80,10 @@ function transcriberPython(uv) {
 }
 const SETUP_LINE = `node ${path.join(PC_DIR, "setup.mjs")} voice`;
 
-// Whether this program run has started `setup.mjs voice --background` for a changed lock.
+// Whether this program run has started `setup.mjs voice --background`, for a changed lock or lost packages.
 let redoStarted = false;
-function redoSetup() {
-  log("voice", "the lock changed: starting the voice setup again");
+function redoSetup(why = "the lock changed") {
+  log("voice", `${why}: starting the voice setup again`);
   if (DRY) return;
   spawn(
     process.execPath,
@@ -290,6 +290,13 @@ function startTranscriber() {
   });
   child.on("exit", (code) => {
     if (!me.ready) found = null;
+    // Its environment was deleted (uv's cache cleaned): `uv python find` then names a bare Python without the
+    // packages. The setup puts them back, started here once per program run, so the phone needs no command typed.
+    if (!me.ready && /ModuleNotFoundError/.test(me.err) && !redoStarted) {
+      redoStarted = true;
+      redoSetup("the transcriber's packages are gone");
+      return gone(me, SETTING_UP);
+    }
     gone(
       me,
       `the transcriber stopped (exit code ${code}): ${lastLine(me.err)}`,

@@ -25,6 +25,9 @@ still runs.
      folder.
    - **Size is a count of slices and worker sessions.** No time estimates, no summed call ceilings. A time limit the
      user names is a scope limit in the spec's "Your words", not a size.
+   - **A slice's Files hold the tests its change breaks.** For each slice, run
+     `node ~/.claude/skills/lead/scripts/tests-touching.mjs <repo> "<string>"...` with every literal it changes (old
+     text it replaces or removes, a function or flag it renames), and add each file it prints to that slice's Files.
 2. Launch the `plan-reviewer` once with the user's ask in their own words, the spec and the plan. Fix what it finds
    in one round; it does not run again.
 3. **The one OK.** Show the user in chat: clickable links to the spec and plan files, the five-line "what I took

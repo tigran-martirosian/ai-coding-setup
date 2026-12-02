@@ -792,6 +792,24 @@
       ]
     },
     {
+      "id": "pill-buttons",
+      "name": "Pill buttons",
+      "what": "Pill-shaped buttons with icons concentric in the round end and area-matched text padding (Diego Haz).",
+      "files": [
+        "skills/pill-buttons/SKILL.md",
+        "skills/pill-buttons/reference.md",
+        "skills/pill-buttons/check.html"
+      ],
+      "group": "skills",
+      "words": [
+        "pill button",
+        "concentric icon"
+      ],
+      "rules": [
+        "The label margin uses the real radius (--r = --pill), never 999px."
+      ]
+    },
+    {
       "id": "extensions-shared",
       "name": "Extension shared build",
       "what": "Build helpers, design tokens and the host bridge the Nimbalyst extensions share.",

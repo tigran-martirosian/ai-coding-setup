@@ -65,6 +65,15 @@ function standInPc(socket) {
       const h = header(f.sid, 0);
       const hello = await seal.openHello(K, h, f.c);
       const npc = seal.randomBytes(16);
+      // The session is set before the hello answer goes out: the page may send or be sent to as soon as it has it.
+      s = {
+        sid: f.sid,
+        nOut: 0,
+        keys: await seal.sessionKeys(K, seal.fromB64u(hello.np), npc),
+        open: new Map(), // id -> { total, of }, while pieces come
+        whole: new Map(), // id -> total, until an ask names it
+        asks: new Map(), // ask id -> its body, until the test answers it
+      };
       socket.fromPc({
         ...h,
         c: await seal.sealHello(K, h, {
@@ -75,14 +84,6 @@ function standInPc(socket) {
           page: {},
         }),
       });
-      s = {
-        sid: f.sid,
-        nOut: 0,
-        keys: await seal.sessionKeys(K, seal.fromB64u(hello.np), npc),
-        open: new Map(), // id -> { total, of }, while pieces come
-        whole: new Map(), // id -> total, until an ask names it
-        asks: new Map(), // ask id -> its body, until the test answers it
-      };
       log.push("hello");
       return;
     }

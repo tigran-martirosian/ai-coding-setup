@@ -698,6 +698,13 @@ ok(
   ),
   [],
 );
+ok(
+  "the pill-buttons skill (concentric icons, even text padding) arrives with its maths and check page",
+  ["SKILL.md", "reference.md", "check.html"].filter(
+    (f) => !fs.existsSync(path.join(claude, "skills", "pill-buttons", f)),
+  ),
+  [],
+);
 const NESTED = [
   "skills/lead/reference.md",
   "hooks/nimbalyst-notes.mjs",

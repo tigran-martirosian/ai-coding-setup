@@ -22,6 +22,11 @@ import path from "node:path";
 //   - partial: the app's turn-limit note first (TURN_LIMIT_RE), a line that starts with BLOCKED, or a "what is left" / "left to
 //     do" / "not done" line that is not followed by nothing or none: the helper stopped with work open;
 //   - success: any other report. Words in the middle of a line don't count, so a report that quotes "BLOCKED" is still success.
+// A run that did not end in success also gets `cause`, why it stopped, set here only where the code can tell:
+//   "environment" for a billing error (BILLING_RE: the API's billing_error, "credit balance is too low") in the
+//   error or report; "slicing" for the turn-limit note; null for the rest, to be labelled later by hand. A BLOCKED
+//   line is also kept whole as `blocked` (why is cut at 200 characters). A success has no cause key. Labels come
+//   from this fixed list: plan, slicing, tool-bug, environment, context, verification, stale-assumption, model.
 // A background launch (a status other than completed) has no report yet: its end comes as a task notification, which no
 // tool hook sees but the session transcript keeps (a queue-operation line, later the user turn it became). So the hook also
 // runs at the session's Stop (the dispatcher's stop group): with open lines of this session (no result, a toolUseId), it reads
@@ -99,13 +104,18 @@ const NOTHING_RE = /^[\s*>-]*(nothing|none|n\/a)\b/i;
 const LEFT_RE =
   /^[\s#*>-]*(?:what(?:'s| is) (?:still )?left|left to do|still to do|not done(?: yet)?)\b[\s*:.-]*(.*)$/i;
 const short = (text) => String(text).trim().split("\n")[0].slice(0, 200);
+// The API refused the call for money, not for anything the helper did
+const BILLING_RE = /billing_error|credit balance is too low/i;
+const failCause = (text) =>
+  BILLING_RE.test(String(text)) ? "environment" : null;
 
-// success, partial or fail, and why; null for a background launch
+// success, partial or fail, why, and cause (and blocked) when not success; null for a background launch
 function sortResult(event) {
   if (event.hook_event_name === "PostToolUseFailure")
     return {
       result: "fail",
       why: `error: ${short(event.error ?? "no error text")}`,
+      cause: failCause(event.error ?? ""),
     };
   const response = event.tool_response;
   const status =
@@ -117,22 +127,24 @@ function sortResult(event) {
     .split("\n")
     .filter((line) => !/^\s*\[harness:/.test(line));
   const report = lines.join("\n").trim();
-  if (!report) return { result: "fail", why: "empty report" };
+  if (!report) return { result: "fail", why: "empty report", cause: null };
   const first = lines.find((line) => line.trim());
   if (/^\s*API Error\b/.test(first))
-    return { result: "fail", why: short(first) };
+    return { result: "fail", why: short(first), cause: failCause(report) };
   if (TURN_LIMIT_RE.test(first))
-    return { result: "partial", why: "turn limit" };
+    return { result: "partial", why: "turn limit", cause: "slicing" };
   const blocked = lines.find((line) => /^\s*\**BLOCKED\b/.test(line));
-  if (blocked)
-    return { result: "partial", why: short(blocked.replace(/^\s*\**/, "")) };
+  if (blocked) {
+    const line = blocked.replace(/^\s*\**/, "").trim();
+    return { result: "partial", why: short(line), blocked: line, cause: null };
+  }
   for (let i = 0; i < lines.length; i++) {
     const m = lines[i].match(LEFT_RE);
     if (!m) continue;
     const what =
       m[1].trim() || lines.slice(i + 1).find((line) => line.trim()) || "";
     if (what && !NOTHING_RE.test(what))
-      return { result: "partial", why: short(lines[i]) };
+      return { result: "partial", why: short(lines[i]), cause: null };
   }
   return { result: "success", why: null };
 }
@@ -278,8 +290,14 @@ function noticeResult({ block, at }) {
           tool_response: tag(block, "result") ?? "",
         })
       : status === "failed"
-        ? { result: "fail", why: summary }
-        : { result: "partial", why: summary };
+        ? {
+            result: "fail",
+            why: summary,
+            cause: failCause(
+              `${tag(block, "summary") ?? ""}\n${tag(block, "result") ?? ""}`,
+            ),
+          }
+        : { result: "partial", why: summary, cause: null };
   const done = { ...sorted };
   // the raw <usage> text: unescaped, its inner tags would read the same, so match on the raw block
   const usage = block.match(/<usage>([\s\S]*?)<\/usage>/)?.[1] || "";

@@ -425,6 +425,63 @@ check(
   l.result === "fail" && /^API Error/.test(l.why),
   JSON.stringify(l),
 );
+// cause: why a helper stopped, set by the hook only where it can tell
+check(
+  "cause: an API error that is not billing has cause null (unsorted)",
+  l.cause === null,
+  JSON.stringify(l),
+);
+l = helper("c1", "Done. Files changed: a.mjs.");
+check("cause: a success has no cause key", !("cause" in l), JSON.stringify(l));
+l = helper("c2", "Agent stopped at its 40-turn limit.\nDone so far: a.");
+check(
+  "cause: the turn-limit note gets cause slicing",
+  l.cause === "slicing",
+  JSON.stringify(l),
+);
+const longBlocked = `BLOCKED S2: expected the test to pass, found ${"x".repeat(300)}. Need: an answer.`;
+l = helper("c3", `Found it.\n\n**${longBlocked}`);
+check(
+  "cause: a BLOCKED report keeps the whole line in blocked, with cause null",
+  l.blocked === longBlocked && l.cause === null && l.why.length === 200,
+  JSON.stringify(l),
+);
+l = helper("c4", "", {
+  event: "PostToolUseFailure",
+  extra: {
+    error:
+      "Agent terminated early due to an API error: Credit balance is too low (error type billing_error, HTTP 400)",
+  },
+});
+check(
+  "cause: a failed call on a billing error gets cause environment",
+  l.result === "fail" && l.cause === "environment",
+  JSON.stringify(l),
+);
+l = helper(
+  "c5",
+  'API Error: 400 {"type":"error","error":{"type":"invalid_request_error","message":"Your credit balance is too low to access the Anthropic API."}}',
+);
+check(
+  "cause: an API error report about credit gets cause environment",
+  l.result === "fail" && l.cause === "environment",
+  JSON.stringify(l),
+);
+l = helper("c6", "", {
+  event: "PostToolUseFailure",
+  extra: { error: "Agent crashed: out of memory" },
+});
+check(
+  "cause: a failed call for another reason has cause null",
+  l.cause === null,
+  JSON.stringify(l),
+);
+l = helper("c7", "Done: the hook.\nWhat is left:\n- the test");
+check(
+  "cause: a report with work left has cause null and no blocked",
+  l.cause === null && !("blocked" in l),
+  JSON.stringify(l),
+);
 l = helper("t11", "", {
   response: { status: "async_launched", agentId: "a1" },
 });
@@ -632,6 +689,36 @@ check(
 check(
   "a sweep adds no lines",
   fs.readFileSync(bgLog, "utf8").trim().split("\n").length === 6,
+);
+check(
+  "cause: a background helper that failed or was killed for no known reason has cause null",
+  bg.b3?.cause === null && bg.b4?.cause === null && !("cause" in bg.b1),
+  JSON.stringify([bg.b1, bg.b3, bg.b4]),
+);
+// cause: a background helper that failed on billing, in its own log so the counts above stay
+const billLog = path.join(tmp, "bill.jsonl");
+const billTranscript = path.join(tmp, "bill-session.jsonl");
+fs.writeFileSync(billLog, open("c1", "bill") + "\n");
+fs.writeFileSync(
+  billTranscript,
+  queued(
+    note(
+      "c1",
+      "failed",
+      "API Error: 400 Credit balance is too low (error type billing_error)",
+    ),
+  ) + "\n",
+);
+run(
+  { ...stop, session_id: "bill", transcript_path: billTranscript },
+  {},
+  billLog,
+);
+const billed = JSON.parse(fs.readFileSync(billLog, "utf8").trim());
+check(
+  "cause: a background helper that failed on billing gets cause environment",
+  billed.result === "fail" && billed.cause === "environment",
+  JSON.stringify(billed),
 );
 // Backfill: every open line, its transcript found under the projects folder by session id
 const projects = path.join(tmp, "projects");

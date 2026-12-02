@@ -1,10 +1,15 @@
 {
-  "version": "26.7.1",
+  "version": "26.7.2",
   "claudeCodeMin": "2.1.321",
   "projectPass": 6,
-  "date": "2026-11-28",
-  "summary": "Long chats hand off after a compaction, worker briefs sized to fit, import loops caught, anonymous usage counts.",
+  "date": "2026-12-01",
+  "summary": "Two design skills (real numbers and tells, pill buttons), lead adds the tests a change breaks, handoff and phone voice fixes.",
   "releases": {
+    "26.7.2": {
+      "kind": "files",
+      "important": true,
+      "headline": "Two design skills: real spacing and type numbers, and pill buttons that look even"
+    },
     "26.7.1": {
       "kind": "quiet",
       "important": true,

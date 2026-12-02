@@ -6,6 +6,15 @@ Each entry describes the setup as it was at that release, so older entries name 
 
 ## [Unreleased]
 
+## [26.7.2] - 2026-12-01
+
+- A new skill, `design-fundamentals`: the numbers behind a good page or screen (spacing and type scales, line length, contrast, radii, motion timing), the tells that make a design look machine-made, and one entry point that says which design tool to use when.
+- A new skill, `pill-buttons`: fully rounded buttons with the icon centred in the round end, and cards and badges whose text padding looks even (text-box trim).
+- `lead` adds to each slice the tests its change would break, and its run log says why a helper stopped (a billing error, the turn limit, or blocked).
+- A handoff stops the old session's waits, so only the new session watches.
+- Phone voice notes repair themselves when their packages go missing.
+- Research reads both pages before calling two sources contradictory.
+
 ## [26.7.1] - 2026-11-28
 
 - Right after a chat's context is compressed, Claude finishes the step it is on, commits and hands off to a fresh session, so a long chat stops re-sending its whole history. Turn it off with `COMPACT_HANDOFF=off`.
