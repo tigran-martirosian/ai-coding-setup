@@ -27,7 +27,7 @@ Nimbalyst installer of the version Stratus names (about 460 MB, from Nimbalyst's
 | gitleaks | The broad secret scan in `push-key-scan` | Optional | No |
 | restic | `/backup` | Optional | No; `/backup` downloads it itself |
 | Handy | Voice typing | Optional | No |
-| The plugins `claude-hud`, `security-guidance`, `frontend-design`, `impeccable` and the `find-skills` skill | The status line, security reviews and design tools | Optional | Yes, unless `--plugins no` |
+| The plugins `claude-hud`, `security-guidance`, `frontend-design`, `impeccable` and the skills `find-skills` and `draw-icons` | The status line, security reviews and design tools | Optional | Yes, unless `--plugins no` |
 
 ## Tools some skills use
 

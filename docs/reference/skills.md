@@ -1,7 +1,7 @@
 # Skills
 
-Stratus has 32 skills. A skill is a set of instructions that Claude loads when your request matches its
-description, or when you type its name as a command, such as `/handoff`. The installer copies 30 of them into
+Stratus has 34 skills. A skill is a set of instructions that Claude loads when your request matches its
+description, or when you type its name as a command, such as `/handoff`. The installer copies 31 of them into
 `~/.claude/skills/`. The other two, `phone-bot` and `phone`, are one add-on: add them with `node install.mjs --with phone-bot`.
 
 Claude picks most skills by itself from what you say. Seven skills run only when you type their command: `/btw`,
@@ -30,6 +30,8 @@ Claude picks most skills by itself from what you say. Seven skills run only when
 | `pc-tidy` | Shows what holds the computer's memory, stops what finished sessions left running, and names ports a closed program still holds. | By itself or `/pc-tidy` |
 | `phone` | Reads what you sent to the phone app's Inbox topic (photos, screenshots, files, links, notes), saved on this PC in `~/phone-inbox`. Comes with the `phone-bot` add-on. | By itself or `/phone` |
 | `phone-bot` | Joins this Windows PC to the phone app, a Telegram Mini App that shows and drives your Nimbalyst sessions. An add-on. | By itself or `/phone-bot` |
+| `pill-buttons` | Builds or fixes pill-shaped buttons, chips and tags so the icon sits concentric in the round end and the text side does not look tight. | By itself or `/pill-buttons` |
+| `design-fundamentals` | The numbers and theory of design (spacing, type scales, contrast, radii, motion), the tells of a machine-made page, and where good icon packs and component libraries are. | By itself, when designing or reviewing a page or screen |
 | `security` | Security checks at three levels: always on (the `security-guidance` plugin), quick (one change, before a commit or release) and deep (a whole project, once). | By itself or `/security` |
 | `setup-audit` | Checks that Stratus works, and reports on token use, chats, prompts, projects and memory. | By itself or `/setup-audit` |
 | `site-login` | Reads a page through your own signed-in Chrome where OpenCLI is set up; otherwise signs you in to a website in one visible browser window, then lets Claude reuse the saved login in a headless browser. | By itself or `/site-login` |

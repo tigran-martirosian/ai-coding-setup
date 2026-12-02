@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pill buttons: naive vs fixed</title>
+<style>
+  body { margin: 0; padding: 32px 40px; background: #101318; color: #c9ced8;
+         font: 14px/1.4 system-ui, "Segoe UI", sans-serif; }
+  h2 { font-size: 13px; font-weight: 600; color: #8b93a3; margin: 28px 0 10px; }
+  h2:first-child { margin-top: 0; }
+  .grid { display: grid; grid-template-columns: 70px repeat(4, max-content); gap: 14px 28px; align-items: center; }
+  .grid > .k { font-size: 12px; color: #6f7686; }
+
+  /* shared look */
+  .pill { font: 500 var(--fs)/1.5 system-ui, "Segoe UI", sans-serif; color: #f2f4f8;
+          background: #262a35; border: 0; cursor: pointer; }
+  .pill .icon { display: inline-grid; place-items: center; }
+  .pill .icon svg { width: 100%; height: 100%; }
+  .s1 { --fs: 13px; } .s2 { --fs: 16px; } .s3 { --fs: 22px; }
+
+  /* guide: a dashed ring at py around the icon box; concentric icons put it right on the end arc */
+  .guides .pill .icon { position: relative; }
+  .guides .pill .icon::after { content: ""; position: absolute; inset: calc(-1 * var(--py));
+          border-radius: 50%; outline: 1px dashed #3fd0b0; }
+
+  /* NAIVE: the usual pill */
+  .naive {
+    --py: 0.5em; --px: 1em;
+    display: inline-flex; align-items: center;
+    padding: var(--py) var(--px);
+    gap: max(var(--py), var(--px) - (1lh - 1cap) / 2);
+    border-radius: 999px;
+  }
+  .naive .icon { flex: none; width: 1lh; height: 1lh; }
+
+  /* FIXED: Diego Haz's method */
+  .fixed {
+    --py: 0.5em; --px: 1em;
+    --pill: calc(var(--py) + 0.5lh);
+    --r: var(--pill);
+    display: inline-flex; align-items: center;
+    padding: var(--py) var(--px);
+    gap: max(var(--py), var(--px) - (1lh - 1cap) / 2);
+    border-radius: var(--r);
+  }
+  .fixed .icon { flex: none; width: 1lh; height: 1lh; --edge: calc(var(--py) - var(--px)); }
+  .fixed .label { --edge: calc(var(--r) * (1 - pi / 4) * var(--r) / var(--pill)); }
+  @supports not (width: calc(1px * 1px / 1px)) {
+    .fixed .label { --edge: calc(var(--pill) * (1 - pi / 4)); }
+  }
+  .fixed > :first-child { margin-inline-start: var(--edge, 0px); }
+  .fixed > :last-child  { margin-inline-end:   var(--edge, 0px); }
+
+  /* square-icon edge case: shrink the square to 1/sqrt(2) of the box */
+  .fixed .icon[data-shape="square"].shrink > svg { width: 70.7%; height: 70.7%; }
+</style>
+</head>
+<body class="guides">
+<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+  <symbol id="check-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8m-3-3 3 3-3 3"/></symbol>
+  <symbol id="check-square" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="1" y="1" width="22" height="22"/><path d="m7 12 3.5 3.5L17 9" stroke-linecap="round"/></symbol>
+</svg>
+<div id="rows"></div>
+<script>
+  const icon = (id, extra = '', cls = '') => `<span class="icon ${cls}"${extra}><svg><use href="#${id}"/></svg></span>`;
+  const kinds = {
+    'icon left':  (c) => `<button class="pill ${c}">${icon('check-circle')}<span class="label">Approve</span></button>`,
+    'icon right': (c) => `<button class="pill ${c}"><span class="label">Continue</span>${icon('arrow')}</button>`,
+    'text only':  (c) => `<button class="pill ${c}"><span class="label">Approve</span></button>`,
+    'icon only':  (c) => `<button class="pill ${c}" aria-label="Approve">${icon('check-circle')}</button>`,
+  };
+  let html = '';
+  for (const [size, cls] of [['13 px', 's1'], ['16 px', 's2'], ['22 px', 's3']]) {
+    html += `<h2>${size}</h2><div class="grid ${cls}"><span></span>` +
+      Object.keys(kinds).map(k => `<span class="k">${k}</span>`).join('');
+    for (const v of ['naive', 'fixed'])
+      html += `<span class="k">${v}</span>` + Object.values(kinds).map(f => `<span>${f(v)}</span>`).join('');
+    html += '</div>';
+  }
+  html += `<h2>Square icon, 22 px (fixed method in all three)</h2><div class="grid s3"><span></span>
+    <span class="k">round icon</span><span class="k">square, full box</span><span class="k">square at 0.707 lh</span><span></span>
+    <span class="k">fixed</span>
+    <span><button class="pill fixed">${icon('check-circle')}<span class="label">Approve</span></button></span>
+    <span><button class="pill fixed">${icon('check-square', ' data-shape="square"')}<span class="label">Approve</span></button></span>
+    <span><button class="pill fixed">${icon('check-square', ' data-shape="square"', 'shrink')}<span class="label">Approve</span></button></span>
+    <span></span></div>`;
+  document.getElementById('rows').innerHTML = html;
+
+  // report measured numbers for the 16 px fixed vs naive icon-left pill
+  const q = (s) => document.querySelector(s);
+  const m = (sel) => { const b = q(sel), r = b.getBoundingClientRect(), ic = b.querySelector('.icon'), lb = b.querySelector('.label');
+    const ir = ic.getBoundingClientRect(), lr = lb.getBoundingClientRect();
+    return { h: r.height, iconLeft: ir.left - r.left, iconCentre: ir.left + ir.width / 2 - r.left, textRight: r.right - lr.right }; };
+  window.measure = { naive: m('.s2 .naive'), fixed: m('.s2 .fixed'),
+    typedArithmetic: CSS.supports('width', 'calc(1px * 1px / 1px)') };
+  document.title = JSON.stringify(window.measure);
+</script>
+</body>
+</html>

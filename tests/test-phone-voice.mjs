@@ -645,6 +645,73 @@ const poll = setInterval(() => {
       process.env.PHONE_PC_TRANSCRIBER = fakeTranscriber;
     }
   }
+  // ---- the transcriber's environment was deleted (uv's cache cleaned): `uv python find` names a bare Python and the
+  // start dies on ModuleNotFoundError. A fresh program run starts the voice setup itself, once.
+  {
+    const cp = createRequire(import.meta.url)("node:child_process");
+    const real = { spawn: cp.spawn, spawnSync: cp.spawnSync };
+    const barePy = path.join(tmp, "bare-python.exe");
+    let child = null;
+    cp.spawnSync = (cmd, args, opts) =>
+      args?.[0] === "python" && args[1] === "find"
+        ? { status: 0, stdout: `${barePy}\n`, stderr: "" }
+        : real.spawnSync(cmd, args, opts);
+    cp.spawn = (cmd, args, opts) => {
+      if (cmd !== barePy) return real.spawn(cmd, args, opts);
+      child = real.spawn(
+        process.execPath,
+        [
+          "-e",
+          `process.stderr.write("ModuleNotFoundError: No module named 'faster_whisper'\\n"); process.exit(1)`,
+        ],
+        opts,
+      );
+      return child;
+    };
+    syncBuiltinESMExports();
+    delete process.env.PHONE_PC_TRANSCRIBER;
+    const lostMark = path.join(tmp, "lost-packages-setup-ran");
+    const lostStandIn = path.join(tmp, "lost-packages-setup.mjs");
+    fs.writeFileSync(
+      lostStandIn,
+      `import fs from "node:fs"; fs.writeFileSync(${JSON.stringify(lostMark)}, "ran");\n`,
+    );
+    process.env.PHONE_PC_VOICE_SETUP = lostStandIn;
+    try {
+      const fresh = await import(
+        `${pathToFileURL(path.join(PC, "actions", "voice.mjs")).href}?lost-packages`
+      );
+      const reg = createRegistry();
+      fresh.register(reg);
+      const startDies = async () => {
+        child = null;
+        await reg.handle(
+          { k: "req", id: "w", a: "voice.warm" },
+          { device: "lost" },
+        );
+        if (child && child.exitCode === null)
+          await new Promise((r) => child.once("exit", r));
+        await sleep(50);
+      };
+      await startDies();
+      const ranFirst = await until(() => fs.existsSync(lostMark), 10000);
+      fs.rmSync(lostMark, { force: true });
+      await startDies();
+      await sleep(1500);
+      const ranAgain = fs.existsSync(lostMark);
+      check(
+        "a transcriber whose packages are gone (ModuleNotFoundError) makes the PC program start the voice setup itself, once per run (FAIL: the phone shows 'No module named faster_whisper' until a command is typed on the PC)",
+        ranFirst && !ranAgain,
+        show({ ranFirst, ranAgain }),
+      );
+    } finally {
+      delete process.env.PHONE_PC_VOICE_SETUP;
+      Object.assign(cp, real);
+      syncBuiltinESMExports();
+      process.env.PHONE_PC_TRANSCRIBER = fakeTranscriber;
+    }
+  }
+
   const warm = await ask("voice.warm");
   check(
     "voice.warm once set up starts the transcriber and answers { ready }",

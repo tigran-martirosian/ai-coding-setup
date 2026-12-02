@@ -85,7 +85,7 @@ the link to the `picture` skill, but keeps every other file there.
 | Change | Turn it off | Removed by `--uninstall` |
 |---|---|---|
 | Installs the Claude Code plugins `claude-hud`, `security-guidance`, `frontend-design` and `impeccable`. `security-guidance` is left off until Python 3.10 or newer is on the PATH. | `--plugins no` | No: `claude plugin uninstall <id>`, with the four ids in [What `--uninstall` leaves](../how-it-works/install.md#what---uninstall-leaves) |
-| Fetches the `find-skills` skill with `npx`. | `--plugins no` | No: `npx skills remove find-skills -g` |
+| Fetches the skills `find-skills` and `draw-icons` (custom SVG icon sets) with `npx`. | `--plugins no` | No: `npx skills remove find-skills draw-icons -g` |
 | Builds the Nimbalyst extensions and puts them into Nimbalyst (see [Extensions](extensions.md)). | `--extensions no` | No: delete each folder under Nimbalyst's `@nimbalyst/electron/extensions` |
 | Sets Nimbalyst's theme to Ink Cobalt when no theme was picked yet, or a theme from outside the Ink set was picked. | `--no-theme` or `SETUP_THEME=off` | No |
 | Updates Claude Code when npm has a newer version. The install stops when Claude Code stays below the minimum Stratus needs (`claudeCodeMin` in `version.json`). | None | No |
