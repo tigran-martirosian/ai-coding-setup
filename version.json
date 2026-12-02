@@ -3,12 +3,12 @@
   "claudeCodeMin": "2.1.321",
   "projectPass": 6,
   "date": "2026-12-01",
-  "summary": "Two design skills (real numbers and tells, pill buttons), lead adds the tests a change breaks, handoff and phone voice fixes.",
+  "summary": "Design skills (real numbers and tells, pill buttons, custom icons), lead adds the tests a change breaks, handoff and phone voice fixes.",
   "releases": {
     "26.7.2": {
-      "kind": "files",
+      "kind": "quiet",
       "important": true,
-      "headline": "Two design skills: real spacing and type numbers, and pill buttons that look even"
+      "headline": "Design tools complete: real spacing and type numbers, pill buttons, custom icon sets"
     },
     "26.7.1": {
       "kind": "quiet",

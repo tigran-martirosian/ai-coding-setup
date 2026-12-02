@@ -10,6 +10,7 @@ Each entry describes the setup as it was at that release, so older entries name 
 
 - A new skill, `design-fundamentals`: the numbers behind a good page or screen (spacing and type scales, line length, contrast, radii, motion timing), the tells that make a design look machine-made, and one entry point that says which design tool to use when.
 - A new skill, `pill-buttons`: fully rounded buttons with the icon centred in the round end, and cards and badges whose text padding looks even (text-box trim).
+- The install also brings `draw-icons`, a skill that draws custom SVG icon sets in the product's own style, so the design tools are complete.
 - `lead` adds to each slice the tests its change would break, and its run log says why a helper stopped (a billing error, the turn limit, or blocked).
 - A handoff stops the old session's waits, so only the new session watches.
 - Phone voice notes repair themselves when their packages go missing.

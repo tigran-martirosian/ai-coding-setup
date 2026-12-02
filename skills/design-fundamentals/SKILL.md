@@ -34,7 +34,7 @@ job to the right tool.
 | A distinct look for new UI (`frontend-design`, if installed) | `frontend-design` plugin | aesthetic direction, type and colour choices |
 | Edges, paddings and sidebars that don't line up | `gridlines` | guide lines, an audit of misses, the fixes |
 | Pill buttons; even padding around text | `pill-buttons` | concentric icons, `text-box` trim |
-| A custom icon set that fits the product | `draw-icons` | `ICONS.md` rules and SVGs |
+| A custom icon set that fits the product | `draw-icons` skill | `ICONS.md` rules and SVGs |
 | Charts, KPI rows, dashboards | `dataviz` | form choice, palette, a colour validator |
 | The project's own colours, fonts and Do's and Don'ts | `design-system` (its `DESIGN.md`) | the project's tokens; wins over this skill |
 | UI wireframes and mockups to look at | `mockuplm` | `.mockup.html` files |

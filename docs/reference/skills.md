@@ -1,6 +1,6 @@
 # Skills
 
-Stratus has 35 skills. A skill is a set of instructions that Claude loads when your request matches its
+Stratus has 34 skills. A skill is a set of instructions that Claude loads when your request matches its
 description, or when you type its name as a command, such as `/handoff`. The installer copies 31 of them into
 `~/.claude/skills/`. The other two, `phone-bot` and `phone`, are one add-on: add them with `node install.mjs --with phone-bot`.
 

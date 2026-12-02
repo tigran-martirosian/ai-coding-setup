@@ -87,6 +87,12 @@ const PLUGINS = [
   ],
   ["impeccable@impeccable", "pbakaus/impeccable"],
 ];
+// [skill, repo, starts only when typed]: find-skills is used rarely; draw-icons (Rony Kax) draws custom SVG icon
+// sets in the product's style, the icon part of the design tools above.
+export const OUTSIDE_SKILLS = [
+  ["find-skills", "vercel-labs/skills", true],
+  ["draw-icons", "ronykax/skills", false],
+];
 const cli = (line, ms = 300000) => {
   const r = spawnSync(line, {
     shell: true,
@@ -176,26 +182,22 @@ export function plugins(ctx) {
         say(`plugin installed: ${name}`);
       }
   }
-  // find-skills is someone else's skill, fetched with npx into the real home folder
+  // Other people's skills, fetched with npx into the real home folder: [name, repo, starts only when typed]
   const finder = "find-skills";
-  if (
-    wantPlugins &&
-    !DRY &&
-    opt("home") === null &&
-    !plugged.includes(finder)
-  ) {
-    if (fs.existsSync(path.join(CLAUDE, "skills", finder)))
-      plugged.push(finder);
+  for (const [skill, repo, typed] of OUTSIDE_SKILLS) {
+    if (!wantPlugins || DRY || opt("home") !== null || plugged.includes(skill))
+      continue;
+    if (fs.existsSync(path.join(CLAUDE, "skills", skill))) plugged.push(skill);
     else if (onPath("npx")) {
-      const got = cli(
-        `npx -y skills add vercel-labs/skills --skill ${finder} -g -y`,
-      );
+      const got = cli(`npx -y skills add ${repo} --skill ${skill} -g -y`);
       if (got.ok) {
-        plugged.push(finder);
-        say(`skill installed: ${finder} (starts when typed: /${finder})`);
+        plugged.push(skill);
+        say(
+          `skill installed: ${skill}${typed ? ` (starts when typed: /${skill})` : ""}`,
+        );
       } else
         say(
-          `skill failed: ${finder} (${tail(got.out)}). Everything else was installed; run this again to retry.`,
+          `skill failed: ${skill} (${tail(got.out)}). Everything else was installed; run this again to retry.`,
         );
     }
   }

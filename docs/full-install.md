@@ -115,7 +115,7 @@ node install.mjs --projects "<projects>" --codex <yes|no> --language <english|ru
 
 ## 4. Plugins: only what step 3 left out
 
-Step 3's run installed the plugins `claude-hud`, `security-guidance`, `frontend-design` and `impeccable` and the `find-skills` skill, with a line `plugin installed:` or `plugin already there:` for each. Act only on these lines:
+Step 3's run installed the plugins `claude-hud`, `security-guidance`, `frontend-design` and `impeccable` and the skills `find-skills` and `draw-icons`, with a line `plugin installed:` or `plugin already there:` for each. Act only on these lines:
 
 - `plugin left off: security-guidance`: there is no Python 3.10 or newer. Install it from python.org (on a Mac, `brew install python`) and run step 3 again.
 - `plugin failed`, `marketplace ... could not be added`, `skill failed` or `plugins not installed`: run `claude plugin list`, note which plugins are already installed, then run these one at a time, skipping what is there:
@@ -129,6 +129,7 @@ claude plugin install frontend-design@claude-plugins-official
 claude plugin marketplace add pbakaus/impeccable
 claude plugin install impeccable@impeccable
 npx -y skills add vercel-labs/skills --skill find-skills -g -y
+npx -y skills add ronykax/skills --skill draw-icons -g -y
 ```
 
 These plugins stay on everywhere. In every case, if `uvx` is there, warm up the document converter: `uvx --from "markitdown[all]" markitdown --help`.

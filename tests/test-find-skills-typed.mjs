@@ -3,7 +3,7 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { typedOnly } from "../scripts/plugins.mjs";
+import { OUTSIDE_SKILLS, typedOnly } from "../scripts/plugins.mjs";
 
 const dir = mkdtempSync(join(tmpdir(), "find-skills-typed-"));
 let fail = 0,
@@ -57,6 +57,13 @@ try {
     threw = /no frontmatter/.test(e.message);
   }
   report(threw, "a file with no frontmatter is an error, not a silent skip");
+
+  // The design entry point names draw-icons, so the install brings it, and Claude may start it on its own
+  const outside = new Map(OUTSIDE_SKILLS.map(([n, , typed]) => [n, typed]));
+  report(
+    outside.get("draw-icons") === false && outside.get("find-skills") === true,
+    "draw-icons is installed and starts on its own; find-skills only when typed",
+  );
 } finally {
   rmSync(dir, { recursive: true, force: true });
 }
